@@ -6,6 +6,7 @@
 #include "cli.h"
 #include "input_cfg.h"
 
+#undef NDEBUG
 #include <assert.h>
 #include <stdio.h>
 #include <stdlib.h>
@@ -145,17 +146,22 @@ static void test_cli_and_core_mapping(void) {
     assert(parse_cli_args(5, bad_unknown, &env, &cmd, err, sizeof(err)) != 0);
 }
 
+static void fmt_check(char *dst, size_t cap, const char *a, const char *b) {
+    int n = snprintf(dst, cap, "%s%s", a, b);
+    assert(n >= 0 && (size_t)n < cap);
+}
+
 static void test_input_cfg(void) {
     char tmp_tmpl[] = "/tmp/ra-input-test.XXXXXX";
     char *work = mkdtemp(tmp_tmpl);
     assert(work != NULL);
 
-    char out1[512], out2[512], out3[512], err[256];
-    snprintf(out1, sizeof(out1), "%s/default", work);
+    char out1[256], out2[256], out3[256], err[256];
+    fmt_check(out1, sizeof(out1), work, "/default");
     assert(write_retroarch_input_cfg(GIZLET_DEFAULT_INPUT_SH, out1, "/run/content", err, sizeof(err)) == 0);
     char l1[512], a1[512];
-    snprintf(l1, sizeof(l1), "%s/launch.cfg", out1);
-    snprintf(a1, sizeof(a1), "%s/autoconfig/r36s_Gamepad.cfg", out1);
+    fmt_check(l1, sizeof(l1), out1, "/launch.cfg");
+    fmt_check(a1, sizeof(a1), out1, "/autoconfig/r36s_Gamepad.cfg");
     assert_line(l1, "rgui_browser_directory = \"/run/content\"");
     assert_line(l1, "menu_swap_ok_cancel_buttons = \"false\"");
     assert_line(l1, "input_analog_deadzone = \"0.2\"");
@@ -187,11 +193,11 @@ static void test_input_cfg(void) {
         "GIZLET_KEYBOARD_SELECT=KeyO\n"
         "GIZLET_DEADZONE_LEFT=0.25\n"
         "GIZLET_DEADZONE_RIGHT=0.18\n";
-    snprintf(out2, sizeof(out2), "%s/swapped", work);
+    fmt_check(out2, sizeof(out2), work, "/swapped");
     assert(write_retroarch_input_cfg(swapped_sh, out2, "/run/content", err, sizeof(err)) == 0);
     char l2[512], a2[512];
-    snprintf(l2, sizeof(l2), "%s/launch.cfg", out2);
-    snprintf(a2, sizeof(a2), "%s/autoconfig/r36s_Gamepad.cfg", out2);
+    fmt_check(l2, sizeof(l2), out2, "/launch.cfg");
+    fmt_check(a2, sizeof(a2), out2, "/autoconfig/r36s_Gamepad.cfg");
     assert_line(l2, "menu_swap_ok_cancel_buttons = \"true\"");
     assert_line(a2, "input_b_btn = \"0\"");
     assert_line(a2, "input_a_btn = \"1\"");
@@ -202,11 +208,11 @@ static void test_input_cfg(void) {
         "GIZLET_SWAP_AB_RESOLVED=0\n"
         "GIZLET_DEADZONE_LEFT=0.2\n"
         "GIZLET_DEADZONE_RIGHT=0.18\n";
-    snprintf(out3, sizeof(out3), "%s/noselect", work);
+    fmt_check(out3, sizeof(out3), work, "/noselect");
     assert(write_retroarch_input_cfg(no_select_sh, out3, "/run/content", err, sizeof(err)) == 0);
     char l3[512], a3[512];
-    snprintf(l3, sizeof(l3), "%s/launch.cfg", out3);
-    snprintf(a3, sizeof(a3), "%s/autoconfig/r36s_Gamepad.cfg", out3);
+    fmt_check(l3, sizeof(l3), out3, "/launch.cfg");
+    fmt_check(a3, sizeof(a3), out3, "/autoconfig/r36s_Gamepad.cfg");
     assert_line(l3, "input_enable_hotkey = \"nul\"");
     assert_line(l3, "input_menu_toggle = \"nul\"");
     assert_absent_prefix(a3, "input_enable_hotkey_btn");
@@ -217,8 +223,9 @@ static void test_input_cfg(void) {
     assert(write_retroarch_input_cfg(GIZLET_DEFAULT_INPUT_SH, out3, "/bad\"dir", err, sizeof(err)) != 0);
 
     char rm_cmd[600];
-    snprintf(rm_cmd, sizeof(rm_cmd), "rm -rf '%s'", work);
-    (void)system(rm_cmd);
+    assert(snprintf(rm_cmd, sizeof(rm_cmd), "rm -rf '%s'", work) < (int)sizeof(rm_cmd));
+    int rc = system(rm_cmd);
+    assert(rc == 0);
 }
 
 int main(void) {
