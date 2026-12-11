@@ -1,0 +1,37 @@
+{
+ "snapshot": "20261208T000000Z",
+ "suite": "forky",
+ "architecture": "arm64",
+ "required": false,
+ "packages": [
+  "libasound2-data",
+  "libasound2t64",
+  "libbrotli1",
+  "libbz2-1.0",
+  "libc6",
+  "libdrm2",
+  "libegl-mesa0",
+  "libegl1",
+  "libflac14",
+  "libgbm1",
+  "libgcc-s1",
+  "libgl1-mesa-dri",
+  "libgles2",
+  "libmp3lame0",
+  "libmpg123-0t64",
+  "libogg0",
+  "libopus0",
+  "libstdc++6",
+  "libudev1",
+  "libvorbis0a",
+  "libvorbisenc2",
+  "libzstd1",
+  "mesa-libgallium",
+  "zlib1g"
+ ],
+ "standalone": [
+  "qemu-user"
+ ],
+ "prefer": {},
+ "exclude": []
+}

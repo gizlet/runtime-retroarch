@@ -1,5 +1,39 @@
-# Gizlet RetroArch Runtime (runtime-retroarch)
+# Gizlet RetroArch Runtime (`io.gizlet.runtime-retroarch`)
 
-Package ID: `io.gizlet.runtime-retroarch` (`kind = "runtime"`, Schema 3)
+Shared Schema 3 `kind = "runtime"` RetroArch runtime (`1.22.2`) for Gizlet OS (`Runtime 1`, Debian `forky` `20261208T000000Z` arm64 ABI), built reproducibly with Bazel and `@gizlet_os` (`libkrun` on Apple Silicon macOS, Linux namespaces on ARM64 Linux).
 
-Shared `kind = "runtime"` RetroArch runtime (`io.gizlet.runtime-retroarch`) with free libretro cores (`nestopia`, `mgba`, `gambatte`, `bsnes_mercury_performance`, `beetle_pce_fast`, `beetle_wswan`), reusing Gizlet OS `Runtime 1` (`20261208T000000Z` forky snapshot) without bundling duplicate `libc6`/Mesa/ALSA/SDL2.
+## Included Components
+
+- **RetroArch `1.22.2+dfsg-3`**: built from pinned Debian `forky` source with KMSDRM, EGL, GLES3, udev, ALSA, freetype, and zlib, without X11/Wayland/Qt/FFmpeg/Vulkan/PulseAudio/networking.
+- **Free libretro cores** (from pinned Debian `forky` `20261208T000000Z` packages + `libretro-core-info`):
+  - `nestopia` (`nestopia_libretro.so`) — NES
+  - `mgba` (`mgba_libretro.so`) — GBA / GB / GBC
+  - `gambatte` (`gambatte_libretro.so`) — GB / GBC
+  - `bsnes_mercury_performance` (`bsnes_mercury_performance_libretro.so`) — SNES
+  - `beetle_pce_fast` (`mednafen_pce_fast_libretro.so`) — PC Engine / TurboGrafx-16
+  - `beetle_wswan` (`mednafen_wswan_libretro.so`) — WonderSwan / WonderSwan Color
+- **Static `bin/launch` runner**: mounts `runtime.sqfs` (or `GIZLET_RUNNER_ROOT`), binds `GIZLET_RUNTIME_1` (`/data/device/runtime/1`) and its dynamic linker (`/lib/ld-linux-aarch64.so.1`), mounts `--dir` read-only, isolates all configs/SRAM saves/states/screenshots/logs inside `--save`, applies `gizlet input resolve --sh`, and forwards `SIGTERM`/`SIGINT` with namespace cleanup.
+- Zero duplicate system libraries: `libc6`, Mesa/GLVND/GBM/DRM, ALSA, SDL2, and Runtime 1 libraries are excluded from `runtime.sqfs`.
+
+## Runner Contract
+
+```sh
+bin/launch run --dir=<rom_dir> --entry=<rom_relpath> --save=<save_dir> -- --core <core> [extra args]
+```
+
+## Build, Test, and Package
+
+```sh
+./scripts/dev.sh test      # Shell syntax checks + bazel test //... (unit tests + QEMU Cortex-A35 120-frame smoke tests)
+./scripts/dev.sh build     # Build //runtime:retroarch, //runtime:launcher, //runtime:runtime
+./scripts/dev.sh package   # Build dist/*.gzl, *-NOTICE.md, and *-source.tar
+./scripts/dev.sh smoke     # ARM64 Linux host root + non-root .gzl runtime smoke test
+```
+
+Lockfiles under `runtime/` are refreshed with `python3 -I runtime/update_lock.py`.
+
+## Licensing and Corresponding Source
+
+- `bin/launch` and packaging scripts in this repository are licensed under the MIT License (`LICENSE`).
+- RetroArch (`GPL-3.0-or-later`) and each libretro core/library keep their upstream licenses, preserved under `/usr/share/doc/<package>/copyright` inside `runtime.sqfs`.
+- Full notices (`*-NOTICE.md`) and corresponding source archives (`*-source.tar`) are attached to each release.

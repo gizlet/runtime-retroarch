@@ -1,0 +1,43 @@
+load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "cli.c",
+    "cli.h",
+    "container.c",
+    "container.h",
+    "input_cfg.c",
+    "input_cfg.h",
+    "main.c",
+])
+
+cc_library(
+    name = "runner_lib",
+    srcs = [
+        "cli.c",
+        "input_cfg.c",
+    ],
+    hdrs = [
+        "cli.h",
+        "input_cfg.h",
+    ],
+    copts = [
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+)
+
+cc_test(
+    name = "runner_unit_test",
+    srcs = ["test_runner.c"],
+    copts = [
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+    deps = [":runner_lib"],
+)

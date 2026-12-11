@@ -1,0 +1,30 @@
+{
+ "snapshot": "20261208T000000Z",
+ "suite": "forky",
+ "architecture": "arm64",
+ "required": true,
+ "packages": [
+  "build-essential",
+  "ca-certificates",
+  "libasound2-dev",
+  "libdrm-dev",
+  "libegl-dev",
+  "libflac-dev",
+  "libfreetype-dev",
+  "libgbm-dev",
+  "libgles-dev",
+  "libstb-dev",
+  "libudev-dev",
+  "libxkbcommon-dev",
+  "libxxhash-dev",
+  "libzstd-dev",
+  "pkgconf",
+  "squashfs-tools",
+  "zlib1g-dev"
+ ],
+ "prefer": {
+  "awk": "mawk",
+  "pkg-config": "pkgconf"
+ },
+ "exclude": []
+}
