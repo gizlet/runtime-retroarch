@@ -605,6 +605,12 @@ int write_retroarch_input_cfg(const char *sh_text, const char *out_dir,
         return -1;
     }
 
+    /*
+     * When GIZLET_SWAP_AB_RESOLVED=1, menu_swap_ok_cancel_buttons = "true"
+     * flips Menu OK/Cancel on RetroArch's UI layer. Swap A/B back in the
+     * RetroPad autoconfig so menus do not double-swap and standard SNES/NES/GBA
+     * face-button gameplay keeps East=RetroPad-A and South=RetroPad-B.
+     */
     const char *btn_a = first_btn(kv_get(&store, "GIZLET_GAMEPAD_A"));
     const char *btn_b = first_btn(kv_get(&store, "GIZLET_GAMEPAD_B"));
     if (swap_ab) {
