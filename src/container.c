@@ -777,8 +777,8 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
             for (char *tok = strtok_r(copy, "|", &sp); tok; tok = strtok_r(NULL, "|", &sp)) {
                 char mapped[PATH_MAX];
                 if (stage_optional_host_cfg(tok, staging_ra, staged_idx++, mapped) != 0) {
-                    free(copy);
                     fprintf(stderr, "launch: failed staging appendconfig %s\n", tok);
+                    free(copy);
                     return 1;
                 }
                 if (strlen(append_list) + 1 + strlen(mapped) < sizeof(append_list)) {
