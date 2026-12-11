@@ -1,0 +1,426 @@
+{
+ "snapshot": "20261208T000000Z",
+ "sources": [
+  {
+   "files": [
+    {
+     "filename": "freetype_2.15.0+dfsg-1.debian.tar.xz",
+     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg-1.debian.tar.xz",
+     "sha256": "3edf1fcd3df2cf2a3aead5a294052e98d82915d915da6c79afec37ae7280e9cb",
+     "size": 44312
+    },
+    {
+     "filename": "freetype_2.15.0+dfsg-1.dsc",
+     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg-1.dsc",
+     "sha256": "bfe10ef1d1c1712755c40259f0b4f63b5a6650974a0b507993f843de21e16b95",
+     "size": 4011
+    },
+    {
+     "filename": "freetype_2.15.0+dfsg.orig-ft2demos.tar.xz",
+     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg.orig-ft2demos.tar.xz",
+     "sha256": "9b77c9ccf3965d2c5e65383c7c7fdb411d6239c402426f32f7411fade396c268",
+     "size": 347800
+    },
+    {
+     "filename": "freetype_2.15.0+dfsg.orig-ft2demos.tar.xz.asc",
+     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg.orig-ft2demos.tar.xz.asc",
+     "sha256": "ed72b71c9accd362b074c91223f79a614b9d91d055ff8b570dc355ac8bd5921c",
+     "size": 833
+    },
+    {
+     "filename": "freetype_2.15.0+dfsg.orig-ft2docs.tar.xz",
+     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg.orig-ft2docs.tar.xz",
+     "sha256": "151b3f0a221b39775a0b2aa8e5893a60c4ef5ed7081371c5cce27250808bdff5",
+     "size": 2173764
+    },
+    {
+     "filename": "freetype_2.15.0+dfsg.orig-ft2docs.tar.xz.asc",
+     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg.orig-ft2docs.tar.xz.asc",
+     "sha256": "6ce8650ca7fdfc7025b0a26a37351e9267cf723ed869964d60e89aa7d7427155",
+     "size": 833
+    },
+    {
+     "filename": "freetype_2.15.0+dfsg.orig.tar.xz",
+     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg.orig.tar.xz",
+     "sha256": "b4c815e73fc805b805a8def81252486c9d785aa2248bba26f967000e64d14573",
+     "size": 2279104
+    }
+   ],
+   "name": "freetype",
+   "version": "2.15.0+dfsg-1"
+  },
+  {
+   "files": [
+    {
+     "filename": "glibc_2.43-8.debian.tar.xz",
+     "path": "pool/main/g/glibc/glibc_2.43-8.debian.tar.xz",
+     "sha256": "740abf6034b089f8c877b7128aad2ad796e3412387e01104bda82aedbeab9374",
+     "size": 530076
+    },
+    {
+     "filename": "glibc_2.43-8.dsc",
+     "path": "pool/main/g/glibc/glibc_2.43-8.dsc",
+     "sha256": "74a1b46d91067a4ddd88af9842b1de74be59729e012df95533d32521b0562980",
+     "size": 8571
+    },
+    {
+     "filename": "glibc_2.43.orig.tar.xz",
+     "path": "pool/main/g/glibc/glibc_2.43.orig.tar.xz",
+     "sha256": "b8f0d50a7d4255658efe1f608cacdc4be82bb3c009875626df5968cc64c58880",
+     "size": 21553420
+    }
+   ],
+   "name": "glibc",
+   "version": "2.43-8"
+  },
+  {
+   "files": [
+    {
+     "filename": "libinih_63-1.debian.tar.xz",
+     "path": "pool/main/libi/libinih/libinih_63-1.debian.tar.xz",
+     "sha256": "cbfc586475b10195c41d132e5b7cc5b935353ad8485720b0adfff1d56a0f3fc9",
+     "size": 9580
+    },
+    {
+     "filename": "libinih_63-1.dsc",
+     "path": "pool/main/libi/libinih/libinih_63-1.dsc",
+     "sha256": "c60a248deb506469a4250139413cf733e718b5b4632cf07b0f2f06fab2535021",
+     "size": 2031
+    },
+    {
+     "filename": "libinih_63.orig.tar.gz",
+     "path": "pool/main/libi/libinih/libinih_63.orig.tar.gz",
+     "sha256": "5d7967de62c5bfdc4f9f5ab06ce44c9e498bae021c7dac5792c0696e76aa9963",
+     "size": 23021
+    }
+   ],
+   "name": "libinih",
+   "version": "63-1"
+  },
+  {
+   "files": [
+    {
+     "filename": "libpng1.6_1.6.59-1.debian.tar.xz",
+     "path": "pool/main/libp/libpng1.6/libpng1.6_1.6.59-1.debian.tar.xz",
+     "sha256": "172e2195395b2b82ad918aec4ff045b8abaa2e69f0872392333915458023b662",
+     "size": 33460
+    },
+    {
+     "filename": "libpng1.6_1.6.59-1.dsc",
+     "path": "pool/main/libp/libpng1.6/libpng1.6_1.6.59-1.dsc",
+     "sha256": "695ab8dc9c70b335ea3fb3c8d7e7f18b05d6a9d73090a05b97785e03198eb201",
+     "size": 2557
+    },
+    {
+     "filename": "libpng1.6_1.6.59.orig.tar.gz",
+     "path": "pool/main/libp/libpng1.6/libpng1.6_1.6.59.orig.tar.gz",
+     "sha256": "2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5",
+     "size": 1600400
+    }
+   ],
+   "name": "libpng1.6",
+   "version": "1.6.59-1"
+  },
+  {
+   "files": [
+    {
+     "filename": "libretro-beetle-pce-fast_0.9.38.7+git20160609-2.debian.tar.xz",
+     "path": "pool/main/libr/libretro-beetle-pce-fast/libretro-beetle-pce-fast_0.9.38.7+git20160609-2.debian.tar.xz",
+     "sha256": "40ed99a0f6518696b7eae4381d06664f0bd2d81191bb53f4ebb584cf4bc2472b",
+     "size": 5976
+    },
+    {
+     "filename": "libretro-beetle-pce-fast_0.9.38.7+git20160609-2.dsc",
+     "path": "pool/main/libr/libretro-beetle-pce-fast/libretro-beetle-pce-fast_0.9.38.7+git20160609-2.dsc",
+     "sha256": "8e85d135f6cd6018221da53f9e715ad27d4fa7c78746535beb54ab04f33192b0",
+     "size": 2228
+    },
+    {
+     "filename": "libretro-beetle-pce-fast_0.9.38.7+git20160609.orig.tar.gz",
+     "path": "pool/main/libr/libretro-beetle-pce-fast/libretro-beetle-pce-fast_0.9.38.7+git20160609.orig.tar.gz",
+     "sha256": "e0dd57296666a201f138d8ad87ec747fb5153b564346eb30365105f868ba94b6",
+     "size": 375441
+    }
+   ],
+   "name": "libretro-beetle-pce-fast",
+   "version": "0.9.38.7+git20160609-2"
+  },
+  {
+   "files": [
+    {
+     "filename": "libretro-beetle-wswan_0.9.35.1+git20260420-1.debian.tar.xz",
+     "path": "pool/main/libr/libretro-beetle-wswan/libretro-beetle-wswan_0.9.35.1+git20260420-1.debian.tar.xz",
+     "sha256": "2bf2ab850835e000e7c9bace1689b99085817ab565ed8e84c84c98ff54d6ca7f",
+     "size": 4392
+    },
+    {
+     "filename": "libretro-beetle-wswan_0.9.35.1+git20260420-1.dsc",
+     "path": "pool/main/libr/libretro-beetle-wswan/libretro-beetle-wswan_0.9.35.1+git20260420-1.dsc",
+     "sha256": "d3e9b39f43018fbf120c1d10e74900a4fc9c4e70612b4dda2077fdf941404f0c",
+     "size": 1891
+    },
+    {
+     "filename": "libretro-beetle-wswan_0.9.35.1+git20260420.orig.tar.xz",
+     "path": "pool/main/libr/libretro-beetle-wswan/libretro-beetle-wswan_0.9.35.1+git20260420.orig.tar.xz",
+     "sha256": "9c653ee231a20b684fc93b5bdc6218cd422fbb84bdd90f8e193f43a99e352291",
+     "size": 152092
+    }
+   ],
+   "name": "libretro-beetle-wswan",
+   "version": "0.9.35.1+git20260420-1"
+  },
+  {
+   "files": [
+    {
+     "filename": "libretro-bsnes-mercury_094+git20220807-9.debian.tar.xz",
+     "path": "pool/main/libr/libretro-bsnes-mercury/libretro-bsnes-mercury_094+git20220807-9.debian.tar.xz",
+     "sha256": "8c83d5fbe18880ceac7814c9f56457cd59b4f509574c9cac855840d35d5d0b74",
+     "size": 10016
+    },
+    {
+     "filename": "libretro-bsnes-mercury_094+git20220807-9.dsc",
+     "path": "pool/main/libr/libretro-bsnes-mercury/libretro-bsnes-mercury_094+git20220807-9.dsc",
+     "sha256": "2077f71da11cc321937feb4e03281d3fea9daab5fb2c9c7cf494384cc8a448ca",
+     "size": 3050
+    },
+    {
+     "filename": "libretro-bsnes-mercury_094+git20220807.orig.tar.xz",
+     "path": "pool/main/libr/libretro-bsnes-mercury/libretro-bsnes-mercury_094+git20220807.orig.tar.xz",
+     "sha256": "f74feb020dcda04799cfc08c0ae87ccac8a0b7584714be5615de951aafa8cce4",
+     "size": 977860
+    }
+   ],
+   "name": "libretro-bsnes-mercury",
+   "version": "094+git20220807-9"
+  },
+  {
+   "files": [
+    {
+     "filename": "libretro-core-info_1.20.0-1.debian.tar.xz",
+     "path": "pool/main/libr/libretro-core-info/libretro-core-info_1.20.0-1.debian.tar.xz",
+     "sha256": "83efccc8e4836b8c52ca23fef41bca87fad9643503e98ba2a573ac1069d1bda3",
+     "size": 2132
+    },
+    {
+     "filename": "libretro-core-info_1.20.0-1.dsc",
+     "path": "pool/main/libr/libretro-core-info/libretro-core-info_1.20.0-1.dsc",
+     "sha256": "2bf3466a0d2c0012414e52154fe0c550366bad0ada6f95f41ff65bf273f01f64",
+     "size": 1424
+    },
+    {
+     "filename": "libretro-core-info_1.20.0.orig.tar.gz",
+     "path": "pool/main/libr/libretro-core-info/libretro-core-info_1.20.0.orig.tar.gz",
+     "sha256": "78bb4c1c625bddd5a4fdd0a224d4feab4ae6b7f7e112e24d7d313c5d80ec216c",
+     "size": 91536
+    }
+   ],
+   "name": "libretro-core-info",
+   "version": "1.20.0-1"
+  },
+  {
+   "files": [
+    {
+     "filename": "libretro-gambatte_0.5.0+git20160522+dfsg1-3.debian.tar.xz",
+     "path": "pool/main/libr/libretro-gambatte/libretro-gambatte_0.5.0+git20160522+dfsg1-3.debian.tar.xz",
+     "sha256": "806ac5a7eda5e8068153ef77724e790b8e8121a70a24eb8c68be12d92af295fb",
+     "size": 4560
+    },
+    {
+     "filename": "libretro-gambatte_0.5.0+git20160522+dfsg1-3.dsc",
+     "path": "pool/main/libr/libretro-gambatte/libretro-gambatte_0.5.0+git20160522+dfsg1-3.dsc",
+     "sha256": "a2533dad3fba8fc0d0152e878987590e0e5e1ba157167fa2f2d6185824dfd7d0",
+     "size": 2166
+    },
+    {
+     "filename": "libretro-gambatte_0.5.0+git20160522+dfsg1.orig.tar.gz",
+     "path": "pool/main/libr/libretro-gambatte/libretro-gambatte_0.5.0+git20160522+dfsg1.orig.tar.gz",
+     "sha256": "d95a6a6aec15a0fc1a41a6225681d42b950a2af9f4cab5d02956d1570e9efa37",
+     "size": 165025
+    }
+   ],
+   "name": "libretro-gambatte",
+   "version": "0.5.0+git20160522+dfsg1-3"
+  },
+  {
+   "files": [
+    {
+     "filename": "libretro-nestopia_1.53.2+20260228.gitc0ae3bc-1.debian.tar.xz",
+     "path": "pool/main/libr/libretro-nestopia/libretro-nestopia_1.53.2+20260228.gitc0ae3bc-1.debian.tar.xz",
+     "sha256": "5f7d4c2b74a77fa45c3d89597bbb27e34b2ceaba6f74ba7d5b290dc765e41081",
+     "size": 5404
+    },
+    {
+     "filename": "libretro-nestopia_1.53.2+20260228.gitc0ae3bc-1.dsc",
+     "path": "pool/main/libr/libretro-nestopia/libretro-nestopia_1.53.2+20260228.gitc0ae3bc-1.dsc",
+     "sha256": "f36815f35f1d979b82278fafbab50275140f10e1de46bd7b4c456f4ec034ae39",
+     "size": 2305
+    },
+    {
+     "filename": "libretro-nestopia_1.53.2+20260228.gitc0ae3bc.orig-kodi-game.tar.xz",
+     "path": "pool/main/libr/libretro-nestopia/libretro-nestopia_1.53.2+20260228.gitc0ae3bc.orig-kodi-game.tar.xz",
+     "sha256": "ddd201ac4cbebbb9ab7810e443861ca7c160cc6cd609bda311491ba4d782aae2",
+     "size": 797732
+    },
+    {
+     "filename": "libretro-nestopia_1.53.2+20260228.gitc0ae3bc.orig.tar.xz",
+     "path": "pool/main/libr/libretro-nestopia/libretro-nestopia_1.53.2+20260228.gitc0ae3bc.orig.tar.xz",
+     "sha256": "b95c2b8b1495f9f5bf7d07440301692617516c616a73092248d657ed26d602b3",
+     "size": 837892
+    }
+   ],
+   "name": "libretro-nestopia",
+   "version": "1.53.2+20260228.gitc0ae3bc-1"
+  },
+  {
+   "files": [
+    {
+     "filename": "libsndfile_1.2.2-4.debian.tar.xz",
+     "path": "pool/main/libs/libsndfile/libsndfile_1.2.2-4.debian.tar.xz",
+     "sha256": "00796f90a34180460edf45b4d6930a004238136bd08c85b4a4c704fc30634a84",
+     "size": 29760
+    },
+    {
+     "filename": "libsndfile_1.2.2-4.dsc",
+     "path": "pool/main/libs/libsndfile/libsndfile_1.2.2-4.dsc",
+     "sha256": "582a7b9cd2f7c0ada8bbbf9787e8f11d2e5778d065bb1c13644e44cdd878af83",
+     "size": 2484
+    },
+    {
+     "filename": "libsndfile_1.2.2.orig.tar.gz",
+     "path": "pool/main/libs/libsndfile/libsndfile_1.2.2.orig.tar.gz",
+     "sha256": "ffe12ef8add3eaca876f04087734e6e8e029350082f3251f565fa9da55b52121",
+     "size": 684875
+    }
+   ],
+   "name": "libsndfile",
+   "version": "1.2.2-4"
+  },
+  {
+   "files": [
+    {
+     "filename": "libxkbcommon_1.13.1-1.debian.tar.xz",
+     "path": "pool/main/libx/libxkbcommon/libxkbcommon_1.13.1-1.debian.tar.xz",
+     "sha256": "7fd4bf7ebfc4c0c8f5bf75b59f9ad8c697618f07ed52feff135113c4ab2d56c9",
+     "size": 8628
+    },
+    {
+     "filename": "libxkbcommon_1.13.1-1.dsc",
+     "path": "pool/main/libx/libxkbcommon/libxkbcommon_1.13.1-1.dsc",
+     "sha256": "c91012642eaa49c35e630be3be1cc56b96d25eeb20a06dbe4bdbf529c19e7913",
+     "size": 2812
+    },
+    {
+     "filename": "libxkbcommon_1.13.1.orig.tar.gz",
+     "path": "pool/main/libx/libxkbcommon/libxkbcommon_1.13.1.orig.tar.gz",
+     "sha256": "6802621c81b674e468d2346a8f6d9a48ba5c154b72434a1c9e1a3eaa29f36fb5",
+     "size": 1234757
+    }
+   ],
+   "name": "libxkbcommon",
+   "version": "1.13.1-1"
+  },
+  {
+   "files": [
+    {
+     "filename": "mgba_0.10.5+dfsg-3.debian.tar.xz",
+     "path": "pool/main/m/mgba/mgba_0.10.5+dfsg-3.debian.tar.xz",
+     "sha256": "0a2f0e0c9b7a7bbfa94510d8ee189550dc5fe3d3cc76a0999f42d3b527167610",
+     "size": 10540
+    },
+    {
+     "filename": "mgba_0.10.5+dfsg-3.dsc",
+     "path": "pool/main/m/mgba/mgba_0.10.5+dfsg-3.dsc",
+     "sha256": "390a7e8f9fb8b6c4b7dcc2441866c09e78c3c924be39d63b21d51cde1f9e69fe",
+     "size": 2609
+    },
+    {
+     "filename": "mgba_0.10.5+dfsg.orig.tar.xz",
+     "path": "pool/main/m/mgba/mgba_0.10.5+dfsg.orig.tar.xz",
+     "sha256": "8aee6705d2dd0fa1cbfdba2c2c475f630001d855b384849a1a6288e9aa376680",
+     "size": 7660860
+    }
+   ],
+   "name": "mgba",
+   "version": "0.10.5+dfsg-3"
+  },
+  {
+   "files": [
+    {
+     "filename": "retroarch_1.22.2+dfsg-3.debian.tar.xz",
+     "path": "pool/main/r/retroarch/retroarch_1.22.2+dfsg-3.debian.tar.xz",
+     "sha256": "94bf148ee5ebe5b5a4361f38837e1a631150d97f1da52e21541c2416a51db00a",
+     "size": 28632
+    },
+    {
+     "filename": "retroarch_1.22.2+dfsg-3.dsc",
+     "path": "pool/main/r/retroarch/retroarch_1.22.2+dfsg-3.dsc",
+     "sha256": "42f174180bbe41f942b5e7a0989ca13ee2a9f9b0cd3336708a6fefe6e160dcaf",
+     "size": 2721
+    },
+    {
+     "filename": "retroarch_1.22.2+dfsg.orig.tar.xz",
+     "path": "pool/main/r/retroarch/retroarch_1.22.2+dfsg.orig.tar.xz",
+     "sha256": "5144c48eab7056367e73311a432309bd0f4efa9b964f3ef80d07648e6605655c",
+     "size": 12152700
+    }
+   ],
+   "name": "retroarch",
+   "version": "1.22.2+dfsg-3"
+  },
+  {
+   "files": [
+    {
+     "filename": "xkeyboard-config_2.48-1.debian.tar.xz",
+     "path": "pool/main/x/xkeyboard-config/xkeyboard-config_2.48-1.debian.tar.xz",
+     "sha256": "5a611277c6570a97b65f9175c48bf653fcb9074e5feb2670824cbf514e1816d9",
+     "size": 16660
+    },
+    {
+     "filename": "xkeyboard-config_2.48-1.dsc",
+     "path": "pool/main/x/xkeyboard-config/xkeyboard-config_2.48-1.dsc",
+     "sha256": "027c798c744abf31bd1cf9215121acf6a42b703c25ef135dadfdafac98608090",
+     "size": 2437
+    },
+    {
+     "filename": "xkeyboard-config_2.48.orig.tar.xz",
+     "path": "pool/main/x/xkeyboard-config/xkeyboard-config_2.48.orig.tar.xz",
+     "sha256": "b77041324f0109f77161ee43743fe04baa485866af8460d31e476ad3f7648fd5",
+     "size": 953316
+    },
+    {
+     "filename": "xkeyboard-config_2.48.orig.tar.xz.asc",
+     "path": "pool/main/x/xkeyboard-config/xkeyboard-config_2.48.orig.tar.xz.asc",
+     "sha256": "8e16b08c27882915b7656d81dd9f196c673d280265071752e18ae4e5f51fef24",
+     "size": 488
+    }
+   ],
+   "name": "xkeyboard-config",
+   "version": "2.48-1"
+  },
+  {
+   "files": [
+    {
+     "filename": "xxhash_0.8.3-2.debian.tar.xz",
+     "path": "pool/main/x/xxhash/xxhash_0.8.3-2.debian.tar.xz",
+     "sha256": "13824bfb2b2367225dfe3090d0ae050614f1c470a47db7232a2e9d4b2b14ad31",
+     "size": 5144
+    },
+    {
+     "filename": "xxhash_0.8.3-2.dsc",
+     "path": "pool/main/x/xxhash/xxhash_0.8.3-2.dsc",
+     "sha256": "9d1f7aaace7871fbdb8775d756c6eaca84e6ad5d8e9c6ac465b7e0adc06ff90c",
+     "size": 1969
+    },
+    {
+     "filename": "xxhash_0.8.3.orig.tar.gz",
+     "path": "pool/main/x/xxhash/xxhash_0.8.3.orig.tar.gz",
+     "sha256": "aae608dfe8213dfd05d909a57718ef82f30722c392344583d3f39050c7f29a80",
+     "size": 1147630
+    }
+   ],
+   "name": "xxhash",
+   "version": "0.8.3-2"
+  }
+ ],
+ "suite": "forky"
+}

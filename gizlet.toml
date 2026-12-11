@@ -1,0 +1,23 @@
+id = "io.gizlet.runtime-retroarch"
+name = "RetroArch Runtime"
+version = "1.22.2.0"
+kind = "runtime"
+description = "Shared RetroArch 1.22.2 runtime and free libretro cores (NES, SNES, GB/GBC, GBA, PC Engine, WonderSwan) for Gizlet OS."
+color = "#2C3A4F"
+license = "GPL-3.0-or-later"
+runtime = 1
+
+[names]
+zh-CN = "RetroArch 运行时"
+
+[descriptions]
+zh-CN = "Gizlet OS 的共享 RetroArch 1.22.2 运行时与自由 libretro 核心（NES、SNES、GB/GBC、GBA、PC Engine、WonderSwan）。"
+
+[links]
+website = "https://www.retroarch.com"
+
+[[packages]]
+target = "aarch64-unknown-linux-gnu"
+tier = "lite"
+entry = "bin/launch"
+rootfs = "runtime.sqfs"

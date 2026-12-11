@@ -1,0 +1,55 @@
+load("@gizlet_os//devops/bazel/debian:defs.bzl", "debian_rootfs")
+load(":defs.bzl", "retroarch_build", "retroarch_launcher", "retroarch_runtime")
+
+package(default_visibility = ["//visibility:public"])
+
+exports_files([
+    "bookworm_packages.lock.json",
+    "build_packages.lock.json",
+    "runtime_packages.lock.json",
+    "sources.lock.json",
+    "test_packages.lock.json",
+])
+
+debian_rootfs(
+    name = "build-root",
+    bootstrap_busybox = "@bookworm//:bootstrap/bin/busybox",
+    debs = "@bookworm//:debs",
+    tags = ["manual"],
+)
+
+retroarch_build(
+    name = "retroarch",
+    build_debs = "@forky_build//:debs",
+    out = "retroarch-aarch64.tar.gz",
+    root = ":build-root",
+    source_files = "@retroarch_source//:files",
+)
+
+retroarch_launcher(
+    name = "launcher",
+    srcs = [
+        "//src:cli.c",
+        "//src:cli.h",
+        "//src:container.c",
+        "//src:container.h",
+        "//src:input_cfg.c",
+        "//src:input_cfg.h",
+        "//src:main.c",
+    ],
+    build_debs = "@forky_build//:debs",
+    out = "launch",
+    root = ":build-root",
+)
+
+retroarch_runtime(
+    name = "runtime",
+    defaults_cfg = "//config:defaults.cfg",
+    gizlet_cfg = "//config:gizlet.cfg",
+    launcher = ":launcher",
+    license_file = "//:LICENSE",
+    out = "runtime.sqfs",
+    retroarch = ":retroarch",
+    root = ":build-root",
+    runtime_debs = "@forky_runtime//:debs",
+)
