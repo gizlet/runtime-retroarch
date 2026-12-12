@@ -15,7 +15,11 @@ launch_bin=$2
 make_roms=$3
 
 work=$(mktemp -d "${TEST_TMPDIR:-/tmp}/ra-smoke.XXXXXX")
+noatime_mnt=""
 cleanup() {
+    if [ -n "$noatime_mnt" ]; then
+        umount "$noatime_mnt" 2>/dev/null || true
+    fi
     rm -rf "$work"
 }
 trap cleanup EXIT
@@ -313,5 +317,95 @@ for cmd in /proc/[0-9]*/cmdline; do
         fail "orphan child /bin/sleep 67 survived SIGTERM cleanup"
     fi
 done
+
+step "Verify unprivileged execution (UID 20001, NoNewPrivs=1, unwritable HOME, noatime mount)"
+chmod 0755 "$work"
+chmod -R a+rX "$rt1" "$rootfs" "$content" "$mock_bin"
+unpriv_launch=$work/launch-unpriv
+cp "$launch_bin" "$unpriv_launch"
+chmod 0755 "$unpriv_launch"
+unpriv_save=$work/unpriv-save
+mkdir -p "$unpriv_save"
+cat > "$unpriv_save/headless.cfg" <<'EOF'
+video_driver = "null"
+audio_driver = "null"
+input_driver = "null"
+input_joypad_driver = "null"
+EOF
+
+noatime_dir=$work/noatime-content
+mkdir -p "$noatime_dir"
+if mount -t tmpfs -o mode=0755,noatime,nodiratime tmpfs "$noatime_dir" 2>/dev/null; then
+    noatime_mnt=$noatime_dir
+    mkdir -p "$noatime_dir/roms"
+    cp "$roms/test.nes" "$noatime_dir/roms/test.nes"
+    chmod -R a+rX,a-w "$noatime_dir"
+    unpriv_content=$noatime_dir
+else
+    unpriv_content=$content
+fi
+
+python3 - "$mock_bin:$PATH" "$rt1" "$rootfs" "$unpriv_launch" "$unpriv_content" "$unpriv_save" "$work/unpriv.log" <<'PY'
+import ctypes, os, pathlib, subprocess, sys
+
+path_env, rt1, rootfs, launch_bin, content_dir, save_dir, log_path = sys.argv[1:]
+uid_map = pathlib.Path("/proc/self/uid_map").read_text(encoding="utf-8").split()
+in_initial_userns = (os.geteuid() == 0 and uid_map == ["0", "0", "4294967295"])
+drop_uid = 20001 if in_initial_userns else None
+
+if drop_uid is not None:
+    os.chown(save_dir, drop_uid, drop_uid)
+    os.chmod(save_dir, 0o700)
+    hcfg = os.path.join(save_dir, "headless.cfg")
+    os.chown(hcfg, drop_uid, drop_uid)
+
+libc = ctypes.CDLL("libc.so.6", use_errno=True)
+PR_SET_NO_NEW_PRIVS = 38
+
+def preexec():
+    if drop_uid is not None:
+        os.setgid(drop_uid)
+        os.setuid(drop_uid)
+    os.umask(0o007)
+    if libc.prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0:
+        err = ctypes.get_errno()
+        raise OSError(err, os.strerror(err))
+
+env = {
+    "PATH": path_env,
+    "HOME": "/nonexistent-host-home",
+    "TMPDIR": "/nonexistent-host-tmpdir",
+    "GIZLET_RUNTIME_1": rt1,
+    "GIZLET_RUNNER_ROOT": rootfs,
+    "GIZLET_APP_ID": "io.test.nes.unpriv",
+}
+with open(log_path, "wb") as lf:
+    res = subprocess.run(
+        [
+            launch_bin, "run",
+            f"--dir={content_dir}",
+            "--entry=roms/test.nes",
+            f"--save={save_dir}",
+            "--", "--core", "nestopia", "--max-frames=120", "--verbose",
+            "--appendconfig", "/save/headless.cfg",
+        ],
+        env=env,
+        stdout=lf,
+        stderr=subprocess.STDOUT,
+        preexec_fn=preexec,
+    )
+if res.returncode != 0:
+    sys.stderr.write(pathlib.Path(log_path).read_text(errors="replace"))
+    raise SystemExit(f"unprivileged bin/launch failed with {res.returncode}")
+
+ra_log = pathlib.Path(save_dir) / "logs" / "retroarch.log"
+assert ra_log.is_file(), "missing unprivileged retroarch.log"
+text = ra_log.read_text(errors="replace")
+assert "Content ran for" in text, f"unprivileged run did not complete 120 frames:\n{text}"
+if drop_uid is not None:
+    assert os.stat(ra_log).st_uid == drop_uid, f"expected uid {drop_uid}, got {os.stat(ra_log).st_uid}"
+mode = f"UID={drop_uid}" if drop_uid is not None else "userns-mapped"
+print(f"unprivileged RetroArch smoke ok ({mode}, NoNewPrivs=1, unwritable HOME/TMPDIR)")
+PY
 
 echo "smoke.sh: all checks passed"

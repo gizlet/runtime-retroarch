@@ -63,6 +63,7 @@ typedef struct {
 typedef struct {
     char *target;
     unsigned long flags;
+    bool ro;
 } MountEntry;
 
 static bool is_dir(const char *path) {
@@ -171,18 +172,49 @@ static void unescape_mountinfo_path(const char *raw, char *out, size_t out_cap) 
     out[oi] = '\0';
 }
 
-static unsigned long parse_vfs_flags(const char *opts) {
+static bool is_initial_uid_map(const char *map) {
+    unsigned long a = 0, b = 0, c = 0;
+    char extra = '\0';
+    return sscanf(map, " %lu %lu %lu %c", &a, &b, &c, &extra) == 3 &&
+           a == 0 && b == 0 && c == 4294967295UL;
+}
+
+static bool is_in_user_namespace(void) {
+    FILE *f = fopen("/proc/self/uid_map", "re");
+    if (!f) return false;
+    char buf[256] = "";
+    size_t n = fread(buf, 1, sizeof(buf) - 1, f);
+    fclose(f);
+    buf[n] = '\0';
+    return !is_initial_uid_map(buf);
+}
+
+static unsigned long parse_vfs_flags(const char *opts, bool *is_ro) {
     unsigned long flags = 0;
+    bool ro = false;
+    bool has_noatime = false;
+    bool has_relatime = false;
     char *copy = strdup(opts);
-    if (!copy) return 0;
+    if (!copy) {
+        if (is_ro) *is_ro = false;
+        return 0;
+    }
     char *saveptr = NULL;
     for (char *tok = strtok_r(copy, ",", &saveptr); tok; tok = strtok_r(NULL, ",", &saveptr)) {
-        if (strcmp(tok, "nosuid") == 0) flags |= MS_NOSUID;
+        if (strcmp(tok, "ro") == 0) ro = true;
+        else if (strcmp(tok, "nosuid") == 0) flags |= MS_NOSUID;
         else if (strcmp(tok, "nodev") == 0) flags |= MS_NODEV;
         else if (strcmp(tok, "noexec") == 0) flags |= MS_NOEXEC;
+        else if (strcmp(tok, "noatime") == 0) { flags |= MS_NOATIME; has_noatime = true; }
+        else if (strcmp(tok, "nodiratime") == 0) flags |= MS_NODIRATIME;
+        else if (strcmp(tok, "relatime") == 0) { flags |= MS_RELATIME; has_relatime = true; }
         else if (strcmp(tok, "nosymfollow") == 0) flags |= MS_NOSYMFOLLOW;
     }
+    if (!has_noatime && !has_relatime) {
+        flags |= MS_STRICTATIME;
+    }
     free(copy);
+    if (is_ro) *is_ro = ro;
     return flags;
 }
 
@@ -211,13 +243,15 @@ static size_t collect_mount_subtree(const char *root, MountEntry *entries, size_
                       strncmp(target, root, root_len) == 0 &&
                       target[root_len] == '/');
         if (!match) continue;
-        unsigned long flags = parse_vfs_flags(cols[5]);
+        bool ro = false;
+        unsigned long flags = parse_vfs_flags(cols[5], &ro);
 
         /* Deduplicate if stacked at same path, keeping latest flags. */
         bool updated = false;
         for (size_t i = 0; i < count; i++) {
             if (strcmp(entries[i].target, target) == 0) {
                 entries[i].flags = flags;
+                entries[i].ro = ro;
                 updated = true;
                 break;
             }
@@ -225,6 +259,7 @@ static size_t collect_mount_subtree(const char *root, MountEntry *entries, size_
         if (!updated && count < max_entries) {
             entries[count].target = strdup(target);
             entries[count].flags = flags;
+            entries[count].ro = ro;
             if (entries[count].target) count++;
         }
     }
@@ -238,39 +273,69 @@ static void free_mount_entries(MountEntry *entries, size_t count) {
     }
 }
 
-static int remount_ro(const char *target, unsigned long extra_flags) {
+static int compare_mount_depth_desc(const void *a, const void *b) {
+    const MountEntry *ma = (const MountEntry *)a;
+    const MountEntry *mb = (const MountEntry *)b;
+    size_t la = strlen(ma->target);
+    size_t lb = strlen(mb->target);
+    if (la != lb) return (lb > la) ? 1 : -1;
+    return strcmp(mb->target, ma->target);
+}
+
+static int remount_ro(const char *target, unsigned long extra_flags,
+                      bool in_userns, bool allow_target_eperm) {
     MountEntry entries[256];
     size_t count = collect_mount_subtree(target, entries, 256);
     if (count == 0) {
-        return mount(NULL, target, NULL, MS_REMOUNT | MS_BIND | MS_RDONLY | extra_flags, NULL);
+        if (mount(NULL, target, NULL, MS_REMOUNT | MS_BIND | MS_RDONLY | extra_flags, NULL) != 0) {
+            if (in_userns && allow_target_eperm && (errno == EPERM || errno == EACCES)) {
+                return 0;
+            }
+            return -1;
+        }
+        return 0;
     }
+    qsort(entries, count, sizeof(entries[0]), compare_mount_depth_desc);
     int rc = 0;
+    int saved_errno = 0;
     for (size_t i = 0; i < count; i++) {
         if (mount(NULL, entries[i].target, NULL,
                   MS_REMOUNT | MS_BIND | MS_RDONLY | extra_flags | entries[i].flags, NULL) != 0) {
+            bool is_perm = (errno == EPERM || errno == EACCES);
+            bool is_submount = (strcmp(entries[i].target, target) != 0);
+            if (in_userns && is_perm && (entries[i].ro || is_submount || allow_target_eperm)) {
+                continue;
+            }
+            saved_errno = errno;
             rc = -1;
             break;
         }
     }
     free_mount_entries(entries, count);
+    if (rc != 0) errno = saved_errno;
     return rc;
 }
 
-static int bind_ro(const char *src, const char *dst, unsigned long extra_flags) {
+static int bind_ro(const char *src, const char *dst, unsigned long extra_flags, bool in_userns) {
     if (mount(src, dst, NULL, MS_BIND | MS_REC, NULL) != 0) return -1;
-    return remount_ro(dst, extra_flags);
+    return remount_ro(dst, extra_flags, in_userns, false);
 }
 
 static int bind_optional_dir(const char *host_path, const char *target, bool ro,
-                             bool slave, unsigned long extra_ro_flags) {
+                             bool slave, unsigned long extra_ro_flags, bool in_userns) {
     if (!is_dir(host_path)) return 0;
     if (mkdir_p(target, 0755) != 0) return -1;
-    if (mount(host_path, target, NULL, MS_BIND | MS_REC, NULL) != 0) return -1;
+    if (mount(host_path, target, NULL, MS_BIND | MS_REC, NULL) != 0) {
+        if (in_userns && (errno == EPERM || errno == EACCES || errno == ENOENT)) {
+            return 0;
+        }
+        return -1;
+    }
     if (slave) {
         if (mount(NULL, target, NULL, MS_REC | MS_SLAVE, NULL) != 0) return -1;
     }
     if (ro) {
-        if (remount_ro(target, extra_ro_flags) != 0) return -1;
+        if (remount_ro(target, extra_ro_flags, in_userns, true) != 0) return -1;
     }
     return 0;
 }
@@ -368,64 +433,54 @@ static int pivot_into_root(const char *staging_root) {
     return 0;
 }
 
-static bool has_other_namespace_pids(void) {
-    DIR *d = opendir("/proc");
-    if (!d) return false;
-    bool found = false;
-    struct dirent *ent;
-    while ((ent = readdir(d)) != NULL) {
-        char *end = NULL;
-        long pid = strtol(ent->d_name, &end, 10);
-        if (ent->d_name[0] && end && *end == '\0' && pid > 1) {
-            found = true;
-            break;
-        }
+static bool reap_zombies_and_check_empty(void) {
+    for (;;) {
+        int status = 0;
+        pid_t rc = waitpid(-1, &status, WNOHANG);
+        if (rc > 0) continue;
+        if (rc == 0) return false;
+        if (errno == EINTR) continue;
+        return errno == ECHILD;
     }
-    closedir(d);
-    return found;
 }
 
-static void kill_other_namespace_pids(int sig) {
-    DIR *d = opendir("/proc");
-    if (!d) return;
-    struct dirent *ent;
-    while ((ent = readdir(d)) != NULL) {
-        char *end = NULL;
-        long pid = strtol(ent->d_name, &end, 10);
-        if (ent->d_name[0] && end && *end == '\0' && pid > 1) {
-            (void)kill((pid_t)pid, sig);
-        }
-    }
-    closedir(d);
-}
-
-static void reap_zombies(void) {
-    int status = 0;
-    while (waitpid(-1, &status, WNOHANG) > 0) {
-    }
+static void signal_namespace_processes(pid_t child_pid, int sig) {
+    if (child_pid > 1) (void)kill(-child_pid, sig);
+    /* As PID 1 of our private CLONE_NEWPID namespace, kill(-1, sig) reaches
+     * every descendant (including setsid() helpers) without reading /proc. */
+    if (getpid() == 1) (void)kill(-1, sig);
 }
 
 static void terminate_namespace_tree(pid_t child_pid) {
-    if (child_pid > 1) (void)kill(-child_pid, SIGTERM);
-    kill_other_namespace_pids(SIGTERM);
+    signal_namespace_processes(child_pid, SIGTERM);
 
     struct timespec start;
     clock_gettime(CLOCK_MONOTONIC, &start);
     for (;;) {
-        reap_zombies();
-        if (!has_other_namespace_pids()) return;
+        if (reap_zombies_and_check_empty()) return;
         struct timespec now;
         clock_gettime(CLOCK_MONOTONIC, &now);
         long elapsed_ms = (now.tv_sec - start.tv_sec) * 1000L +
                           (now.tv_nsec - start.tv_nsec) / 1000000L;
         if (elapsed_ms >= 3000) break;
-        struct timespec slp = {.tv_sec = 0, .tv_nsec = 50000000L};
+        struct timespec slp = {.tv_sec = 0, .tv_nsec = 25000000L};
         nanosleep(&slp, NULL);
     }
 
-    if (child_pid > 1) (void)kill(-child_pid, SIGKILL);
-    kill_other_namespace_pids(SIGKILL);
-    reap_zombies();
+    signal_namespace_processes(child_pid, SIGKILL);
+    struct timespec kill_start;
+    clock_gettime(CLOCK_MONOTONIC, &kill_start);
+    for (;;) {
+        if (reap_zombies_and_check_empty()) return;
+        struct timespec now;
+        clock_gettime(CLOCK_MONOTONIC, &now);
+        long elapsed_ms = (now.tv_sec - kill_start.tv_sec) * 1000L +
+                          (now.tv_nsec - kill_start.tv_nsec) / 1000000L;
+        if (elapsed_ms >= 250) break;
+        struct timespec slp = {.tv_sec = 0, .tv_nsec = 10000000L};
+        nanosleep(&slp, NULL);
+    }
+    (void)reap_zombies_and_check_empty();
 }
 
 static int wait_status_to_code(int status) {
@@ -588,7 +643,7 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
     }
 
     if (ctx->runner_root) {
-        if (bind_ro(ctx->runner_root, ctx->staging_root, MS_NOSUID | MS_NODEV) != 0) {
+        if (bind_ro(ctx->runner_root, ctx->staging_root, MS_NOSUID | MS_NODEV, ctx->userns_mode) != 0) {
             fprintf(stderr, "launch: bind runner root %s: %s\n", ctx->runner_root, strerror(errno));
             return 1;
         }
@@ -634,7 +689,7 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
 
     if (is_dir("/sys")) {
         if (!fmt_path(path, sizeof(path), "%s/sys", ctx->staging_root) ||
-            bind_optional_dir("/sys", path, true, false, MS_NOSUID | MS_NODEV | MS_NOEXEC) != 0) {
+            bind_optional_dir("/sys", path, true, false, MS_NOSUID | MS_NODEV | MS_NOEXEC, ctx->userns_mode) != 0) {
             fprintf(stderr, "launch: bind /sys: %s\n", strerror(errno));
             return 1;
         }
@@ -668,7 +723,7 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
     static const char *const OPT_DEV_DIRS[] = {"/dev/dri", "/dev/input", "/dev/snd", "/run/udev"};
     for (size_t i = 0; i < sizeof(OPT_DEV_DIRS) / sizeof(OPT_DEV_DIRS[0]); i++) {
         if (!fmt_path(path, sizeof(path), "%s%s", ctx->staging_root, OPT_DEV_DIRS[i]) ||
-            bind_optional_dir(OPT_DEV_DIRS[i], path, true, true, MS_NOSUID | MS_NOEXEC) != 0) {
+            bind_optional_dir(OPT_DEV_DIRS[i], path, true, true, MS_NOSUID | MS_NOEXEC, ctx->userns_mode) != 0) {
             fprintf(stderr, "launch: bind %s: %s\n", OPT_DEV_DIRS[i], strerror(errno));
             return 1;
         }
@@ -677,13 +732,13 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
     if (fmt_path(path, sizeof(path), "%s/etc/asound.conf", ctx->staging_root) &&
         is_reg("/etc/asound.conf") && is_reg(path)) {
         if (mount("/etc/asound.conf", path, NULL, MS_BIND, NULL) == 0) {
-            (void)remount_ro(path, MS_NOSUID | MS_NODEV);
+            (void)remount_ro(path, MS_NOSUID | MS_NODEV, ctx->userns_mode, true);
         }
     }
 
     if (!fmt_path(path, sizeof(path), "%s%s", ctx->staging_root, CONTAINER_RUNTIME_1) ||
         mkdir_p(path, 0755) != 0 ||
-        bind_ro(ctx->runtime_1, path, MS_NOSUID | MS_NODEV) != 0) {
+        bind_ro(ctx->runtime_1, path, MS_NOSUID | MS_NODEV, ctx->userns_mode) != 0) {
         fprintf(stderr, "launch: bind Runtime 1 %s: %s\n", ctx->runtime_1, strerror(errno));
         return 1;
     }
@@ -702,7 +757,7 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
     }
     close(ld_fd);
     if (mount(ld_src, ld_dst, NULL, MS_BIND, NULL) != 0 ||
-        remount_ro(ld_dst, MS_NOSUID | MS_NODEV) != 0) {
+        remount_ro(ld_dst, MS_NOSUID | MS_NODEV, ctx->userns_mode, false) != 0) {
         fprintf(stderr, "launch: bind loader %s: %s\n", ld_src, strerror(errno));
         return 1;
     }
@@ -718,7 +773,7 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
 
     if (!fmt_path(path, sizeof(path), "%s%s", ctx->staging_root, CONTAINER_CONTENT_DIR) ||
         mkdir_p(path, 0755) != 0 ||
-        bind_ro(ctx->cfg->dir, path, MS_NOSUID | MS_NODEV) != 0) {
+        bind_ro(ctx->cfg->dir, path, MS_NOSUID | MS_NODEV, ctx->userns_mode) != 0) {
         fprintf(stderr, "launch: bind content %s: %s\n", ctx->cfg->dir, strerror(errno));
         return 1;
     }
@@ -968,8 +1023,28 @@ int run_retroarch_container(const RunConfig *cfg) {
         return 1;
     }
 
-    const char *base_tmp = (is_dir("/run") && access("/run", W_OK) == 0) ? "/run" : getenv("TMPDIR");
-    if (!base_tmp || !base_tmp[0] || !is_dir(base_tmp)) base_tmp = "/tmp";
+    const char *base_cands[4] = {"/run", getenv("TMPDIR"), "/tmp", "/var/tmp"};
+    char base_tmp[PATH_MAX] = "";
+    size_t save_len = strlen(canon_save);
+    size_t dir_len = strlen(canon_dir);
+    for (size_t i = 0; i < 4; i++) {
+        const char *cand = base_cands[i];
+        if (!cand || !cand[0] || !is_dir(cand) || access(cand, W_OK | X_OK) != 0) continue;
+        char resolved_base[PATH_MAX];
+        if (!realpath(cand, resolved_base)) continue;
+        bool inside_save = (strcmp(resolved_base, canon_save) == 0 ||
+                            (strncmp(resolved_base, canon_save, save_len) == 0 && resolved_base[save_len] == '/'));
+        bool inside_dir = (strcmp(resolved_base, canon_dir) == 0 ||
+                           (strncmp(resolved_base, canon_dir, dir_len) == 0 && resolved_base[dir_len] == '/'));
+        if (inside_save || inside_dir) continue;
+        snprintf(base_tmp, sizeof(base_tmp), "%s", resolved_base);
+        break;
+    }
+    if (!base_tmp[0]) {
+        fputs("launch: cannot find writable staging directory outside save/content directories\n", stderr);
+        free(input_sh);
+        return 1;
+    }
     char session_tmpl[PATH_MAX];
     if (snprintf(session_tmpl, sizeof(session_tmpl), "%s/gizlet-ra.XXXXXX", base_tmp) >= PATH_MAX) {
         free(input_sh);
@@ -990,8 +1065,9 @@ int run_retroarch_container(const RunConfig *cfg) {
         return 1;
     }
 
-    bool userns_mode = !is_root;
-    if (userns_mode) {
+    bool need_userns = !is_root;
+    bool userns_mode = need_userns || is_in_user_namespace();
+    if (need_userns) {
         uid_t uid = geteuid();
         gid_t gid = getegid();
         if (unshare(CLONE_NEWUSER | CLONE_NEWPID) != 0) {
@@ -1016,6 +1092,7 @@ int run_retroarch_container(const RunConfig *cfg) {
             free(input_sh);
             return 1;
         }
+        userns_mode = true;
     } else {
         if (unshare(CLONE_NEWPID) != 0) {
             fprintf(stderr, "launch: unshare(CLONE_NEWPID): %s\n", strerror(errno));
