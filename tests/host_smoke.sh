@@ -12,7 +12,9 @@ gzl=$(ls -t "$dist"/io.gizlet.runtime-retroarch-*-aarch64-unknown-linux-gnu-lite
 
 work=$(mktemp -d)
 mnt=$work/mnt
+noatime_mnt=$work/noatime
 cleanup() {
+    sudo umount "$noatime_mnt" 2>/dev/null || true
     sudo umount "$mnt" 2>/dev/null || true
     sudo rm -rf "$work"
 }
@@ -111,5 +113,66 @@ EOF
     grep -q 'Content ran for' "$save_user/logs/retroarch.log" || fail "no-root GIZLET_RUNNER_ROOT did not run 120 frames"
     [ "$(stat -c %u "$save_user/logs/retroarch.log")" = "$(id -u)" ] || fail "save file not owned by caller user"
 fi
+
+# 4. Non-root UID 20001 + NoNewPrivs=1 + umask 007 + unwritable HOME/TMPDIR + noatime mount.
+if ! mountpoint -q "$mnt" 2>/dev/null; then
+    sudo mount -t squashfs -o loop,ro,nodev,nosuid,noatime "$pkg/runtime.sqfs" "$mnt"
+fi
+mkdir -p "$noatime_mnt"
+sudo mount -t tmpfs -o mode=0755,noatime,nodiratime tmpfs "$noatime_mnt"
+sudo cp "$content/test.nes" "$noatime_mnt/test.nes"
+sudo chmod 0444 "$noatime_mnt/test.nes"
+chmod 0755 "$work"
+chmod -R a+rX "$rt1" "$pkg"
+save_20001=$work/save-20001
+mkdir -p "$save_20001"
+cat > "$save_20001/headless.cfg" <<'EOF'
+video_driver = "null"
+audio_driver = "null"
+input_driver = "null"
+input_joypad_driver = "null"
+EOF
+sudo chown -R 20001:20001 "$save_20001"
+sudo chmod 0700 "$save_20001"
+sudo python3 - "$rt1" "$mnt" "$pkg/bin/launch" "$noatime_mnt" "$save_20001" <<'PY'
+import ctypes, os, pathlib, subprocess, sys
+
+rt1, mnt, launch_bin, content_dir, save_dir = sys.argv[1:]
+libc = ctypes.CDLL("libc.so.6", use_errno=True)
+PR_SET_NO_NEW_PRIVS = 38
+
+def drop_privs():
+    os.setgid(20001)
+    os.setuid(20001)
+    os.umask(0o007)
+    if libc.prctl(PR_SET_NO_NEW_PRIVS, 1, 0, 0, 0) != 0:
+        err = ctypes.get_errno()
+        raise OSError(err, os.strerror(err))
+
+res = subprocess.run(
+    [
+        launch_bin, "run",
+        f"--dir={content_dir}",
+        "--entry=test.nes",
+        f"--save={save_dir}",
+        "--", "--core", "nestopia", "--max-frames=120", "--verbose",
+        "--appendconfig", "/save/headless.cfg",
+    ],
+    env={
+        "PATH": "/usr/bin:/bin",
+        "HOME": "/nonexistent-host-home",
+        "TMPDIR": "/nonexistent-host-tmpdir",
+        "GIZLET_RUNTIME_1": rt1,
+        "GIZLET_RUNNER_ROOT": mnt,
+        "GIZLET_APP_ID": "io.test.retroarch.uid20001",
+    },
+    preexec_fn=drop_privs,
+)
+assert res.returncode == 0, f"UID 20001 launch failed: {res.returncode}"
+ra_log = pathlib.Path(save_dir) / "logs" / "retroarch.log"
+assert ra_log.is_file(), "missing retroarch.log for UID 20001"
+assert "Content ran for" in ra_log.read_text(errors="replace"), "UID 20001 did not run 120 frames"
+assert os.stat(ra_log).st_uid == 20001, "retroarch.log not owned by UID 20001"
+PY
 
 echo "host_smoke.sh: all host GZL checks passed"
