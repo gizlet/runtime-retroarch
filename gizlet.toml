@@ -2,7 +2,7 @@ id = "io.gizlet.runtime-retroarch"
 name = "RetroArch Runtime"
 version = "1.22.2.2"
 kind = "runtime"
-description = "Shared RetroArch 1.22.2 runtime and free libretro cores (NES, SNES, GB/GBC, GBA, PC Engine, WonderSwan) for Gizlet OS."
+description = "Requires Gizlet OS 0.11.9 or later. Shared RetroArch 1.22.2 runtime and free libretro cores (NES, SNES, GB/GBC, GBA, PC Engine, WonderSwan) for Gizlet OS."
 color = "#2C3A4F"
 license = "GPL-3.0-or-later"
 runtime = 1
@@ -11,7 +11,7 @@ runtime = 1
 zh-CN = "RetroArch 运行时"
 
 [descriptions]
-zh-CN = "Gizlet OS 的共享 RetroArch 1.22.2 运行时与自由 libretro 核心（NES、SNES、GB/GBC、GBA、PC Engine、WonderSwan）。"
+zh-CN = "需先升级到质子 OS 0.11.9 或更高版本。Gizlet OS 的共享 RetroArch 1.22.2 运行时与自由 libretro 核心（NES、SNES、GB/GBC、GBA、PC Engine、WonderSwan）。"
 
 [links]
 website = "https://www.retroarch.com"
