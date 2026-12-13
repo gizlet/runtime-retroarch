@@ -40,6 +40,7 @@ chmod -R u-s,g-s "$runtime"
 
 # Assert zero duplicate libc6 / Mesa / ALSA / SDL2 / Runtime 1 libraries.
 forbidden=$(find "$runtime" \( \( -type f -o -type l \) \( \
+    -name 'libfreetype.so*' -o -name 'libpng16.so*' -o \
     -name 'libc.so*' -o -name 'ld-linux-aarch64.so*' -o \
     -name 'libm.so*' -o -name 'libmvec.so*' -o -name 'libpthread.so*' -o \
     -name 'libdl.so*' -o -name 'librt.so*' -o -name 'libresolv.so*' -o \

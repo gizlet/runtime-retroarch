@@ -43,7 +43,7 @@ def main() -> None:
         "`forky` source (`retroarch`), free libretro cores (`nestopia`, `mgba`, `gambatte`,",
         "`bsnes_mercury_performance`, `mednafen_pce_fast`, `mednafen_wswan`), and non-Runtime-1",
         f"Debian packages from https://snapshot.debian.org/archive/debian/{snapshot}/.",
-        "It reuses Gizlet OS Runtime 1 (`libc6`, Mesa, ALSA, `libudev1`, `zlib1g`, `libzstd1`, `libflac14`)",
+        "It reuses Gizlet OS Runtime 1 (`libc6`, Mesa, ALSA, `libudev1`, `zlib1g`, `libzstd1`, `libflac14`, `libfreetype6`, `libpng16-16t64`)",
         "and contains no games, BIOS/firmware files, or game artwork.",
         "",
         "RetroArch is free software under the GNU General Public License, version 3 or later.",

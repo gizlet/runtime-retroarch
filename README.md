@@ -2,6 +2,8 @@
 
 Shared Schema 3 `kind = "runtime"` RetroArch runtime (`1.22.2`) for Gizlet OS (`Runtime 1`, Debian `forky` `20261208T000000Z` arm64 ABI), built reproducibly with Bazel and `@gizlet_os` (`libkrun` on Apple Silicon macOS, Linux namespaces on ARM64 Linux).
 
+This revision uses FreeType and PNG from Runtime 1 in Gizlet OS v0.11.9 or later ([Gizlet OS #217](https://github.com/gizlet/os/pull/217)). On an older card, update the system before updating RetroArch.
+
 ## Included Components
 
 - **RetroArch `1.22.2+dfsg-3`**: built from pinned Debian `forky` source with KMSDRM, EGL, GLES3, udev, ALSA, freetype, and zlib, without X11/Wayland/Qt/FFmpeg/Vulkan/PulseAudio/networking.
