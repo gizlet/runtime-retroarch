@@ -39,6 +39,7 @@ if readelf -l "$rootfs/bin/launch" | grep -q 'INTERP'; then
 fi
 
 forbidden=$(find "$rootfs" \( \( -type f -o -type l \) \( \
+    -name 'libfreetype.so*' -o -name 'libpng16.so*' -o \
     -name 'libc.so*' -o -name 'ld-linux-aarch64.so*' -o \
     -name 'libm.so*' -o -name 'libmvec.so*' -o -name 'libpthread.so*' -o \
     -name 'libdl.so*' -o -name 'librt.so*' -o -name 'libresolv.so*' -o \
@@ -104,7 +105,7 @@ for elf in "$rootfs/usr/bin/retroarch" "$cores_dir"/*_libretro.so; do
 done
 
 ra_ldd=$("$ld_so" --library-path "$lib_path" --list "$rootfs/usr/bin/retroarch")
-for shared_rt1 in libc.so.6 libm.so.6 libasound.so.2 libdrm.so.2 libgbm.so.1 libEGL.so.1 libGLESv2.so.2 libudev.so.1; do
+for shared_rt1 in libc.so.6 libm.so.6 libasound.so.2 libdrm.so.2 libgbm.so.1 libEGL.so.1 libGLESv2.so.2 libudev.so.1 libfreetype.so.6 libpng16.so.16; do
     printf '%s\n' "$ra_ldd" | grep -Fq "$shared_rt1 => $rt1/lib/" || {
         echo "$ra_ldd" >&2
         fail "RetroArch did not resolve $shared_rt1 from Runtime 1 ($rt1/lib)"

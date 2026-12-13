@@ -4,54 +4,6 @@
   {
    "files": [
     {
-     "filename": "freetype_2.15.0+dfsg-1.debian.tar.xz",
-     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg-1.debian.tar.xz",
-     "sha256": "3edf1fcd3df2cf2a3aead5a294052e98d82915d915da6c79afec37ae7280e9cb",
-     "size": 44312
-    },
-    {
-     "filename": "freetype_2.15.0+dfsg-1.dsc",
-     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg-1.dsc",
-     "sha256": "bfe10ef1d1c1712755c40259f0b4f63b5a6650974a0b507993f843de21e16b95",
-     "size": 4011
-    },
-    {
-     "filename": "freetype_2.15.0+dfsg.orig-ft2demos.tar.xz",
-     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg.orig-ft2demos.tar.xz",
-     "sha256": "9b77c9ccf3965d2c5e65383c7c7fdb411d6239c402426f32f7411fade396c268",
-     "size": 347800
-    },
-    {
-     "filename": "freetype_2.15.0+dfsg.orig-ft2demos.tar.xz.asc",
-     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg.orig-ft2demos.tar.xz.asc",
-     "sha256": "ed72b71c9accd362b074c91223f79a614b9d91d055ff8b570dc355ac8bd5921c",
-     "size": 833
-    },
-    {
-     "filename": "freetype_2.15.0+dfsg.orig-ft2docs.tar.xz",
-     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg.orig-ft2docs.tar.xz",
-     "sha256": "151b3f0a221b39775a0b2aa8e5893a60c4ef5ed7081371c5cce27250808bdff5",
-     "size": 2173764
-    },
-    {
-     "filename": "freetype_2.15.0+dfsg.orig-ft2docs.tar.xz.asc",
-     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg.orig-ft2docs.tar.xz.asc",
-     "sha256": "6ce8650ca7fdfc7025b0a26a37351e9267cf723ed869964d60e89aa7d7427155",
-     "size": 833
-    },
-    {
-     "filename": "freetype_2.15.0+dfsg.orig.tar.xz",
-     "path": "pool/main/f/freetype/freetype_2.15.0+dfsg.orig.tar.xz",
-     "sha256": "b4c815e73fc805b805a8def81252486c9d785aa2248bba26f967000e64d14573",
-     "size": 2279104
-    }
-   ],
-   "name": "freetype",
-   "version": "2.15.0+dfsg-1"
-  },
-  {
-   "files": [
-    {
      "filename": "glibc_2.43-8.debian.tar.xz",
      "path": "pool/main/g/glibc/glibc_2.43-8.debian.tar.xz",
      "sha256": "740abf6034b089f8c877b7128aad2ad796e3412387e01104bda82aedbeab9374",
@@ -96,30 +48,6 @@
    ],
    "name": "libinih",
    "version": "63-1"
-  },
-  {
-   "files": [
-    {
-     "filename": "libpng1.6_1.6.59-1.debian.tar.xz",
-     "path": "pool/main/libp/libpng1.6/libpng1.6_1.6.59-1.debian.tar.xz",
-     "sha256": "172e2195395b2b82ad918aec4ff045b8abaa2e69f0872392333915458023b662",
-     "size": 33460
-    },
-    {
-     "filename": "libpng1.6_1.6.59-1.dsc",
-     "path": "pool/main/libp/libpng1.6/libpng1.6_1.6.59-1.dsc",
-     "sha256": "695ab8dc9c70b335ea3fb3c8d7e7f18b05d6a9d73090a05b97785e03198eb201",
-     "size": 2557
-    },
-    {
-     "filename": "libpng1.6_1.6.59.orig.tar.gz",
-     "path": "pool/main/libp/libpng1.6/libpng1.6_1.6.59.orig.tar.gz",
-     "sha256": "2540302a1844ad2b2b501977abecfa850f265f97b78f065a712ab4074a89f5b5",
-     "size": 1600400
-    }
-   ],
-   "name": "libpng1.6",
-   "version": "1.6.59-1"
   },
   {
    "files": [
