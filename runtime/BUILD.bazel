@@ -36,6 +36,7 @@ retroarch_launcher(
         "//src:input_cfg.c",
         "//src:input_cfg.h",
         "//src:main.c",
+        "//src:runtime_graphics.h",
     ],
     build_debs = "@forky_build//:debs",
     out = "launch",

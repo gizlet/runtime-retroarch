@@ -50,6 +50,8 @@ int run_retroarch_container(const RunConfig *cfg) {
 #endif
 
 #define CONTAINER_RUNTIME_1 "/data/device/runtime/1"
+#define RUNNER_LIB "/usr/lib/aarch64-linux-gnu"
+#include "runtime_graphics.h"
 #define CONTAINER_CONTENT_DIR "/run/content"
 #define CONTAINER_SAVE_DIR "/save"
 #define CONTAINER_RA_RUN_DIR "/run/retroarch"
@@ -857,7 +859,6 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
     }
 
     prepare_save_dir();
-    (void)mkdir_p("/tmp/retroarch-cache/mesa", 0755);
 
     int pending = signal_monitor_wait(ctx->signals, 0);
     if (pending == SIGTERM || pending == SIGINT) {
@@ -899,6 +900,8 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
 
         char env_app_id[256] = "";
         char env_lang[128] = "";
+        const int g31 = graphics_mode();
+        if (g31 < 0) _exit(1);
         const char *envp[32];
         size_t ec = 0;
         envp[ec++] = "PATH=/usr/sbin:/usr/bin:/sbin:/bin";
@@ -909,13 +912,23 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
         envp[ec++] = "XDG_DATA_HOME=" CONTAINER_SAVE_DIR "/.local/share";
         envp[ec++] = "XDG_STATE_HOME=" CONTAINER_SAVE_DIR "/.local/state";
         envp[ec++] = "XDG_CACHE_HOME=/tmp/retroarch-cache";
-        envp[ec++] = "MESA_SHADER_CACHE_DIR=/tmp/retroarch-cache/mesa";
         envp[ec++] = "GIZLET_SAVE_DIR=" CONTAINER_SAVE_DIR;
         envp[ec++] = "GIZLET_RUNTIME_1=" CONTAINER_RUNTIME_1;
-        envp[ec++] = "LD_LIBRARY_PATH=" CONTAINER_RUNTIME_1 "/lib:/usr/lib/aarch64-linux-gnu:/lib/aarch64-linux-gnu";
-        envp[ec++] = "__EGL_VENDOR_LIBRARY_DIRS=" CONTAINER_RUNTIME_1 "/share/glvnd/egl_vendor.d";
-        envp[ec++] = "LIBGL_DRIVERS_PATH=" CONTAINER_RUNTIME_1 "/lib/dri";
-        envp[ec++] = "GBM_BACKENDS_PATH=" CONTAINER_RUNTIME_1 "/lib/gbm";
+        envp[ec++] = "LD_LIBRARY_PATH=" CONTAINER_RUNTIME_1 "/lib:" RUNNER_LIB ":/lib/aarch64-linux-gnu";
+        envp[ec++] = "__EGL_VENDOR_LIBRARY_DIRS=" EGL_DIR;
+        if (g31) {
+            if (mkdir("/tmp/retroarch-cache", 0700)) {
+                perror("launch: RetroArch cache");
+                _exit(1);
+            }
+            envp[ec++] = G31_VENDOR;
+            envp[ec++] = G31_ICD;
+        } else {
+            (void)mkdir_p("/tmp/retroarch-cache/mesa", 0755);
+            envp[ec++] = "MESA_SHADER_CACHE_DIR=/tmp/retroarch-cache/mesa";
+            envp[ec++] = "LIBGL_DRIVERS_PATH=" CONTAINER_RUNTIME_1 "/lib/dri";
+            envp[ec++] = "GBM_BACKENDS_PATH=" CONTAINER_RUNTIME_1 "/lib/gbm";
+        }
         envp[ec++] = "ALSA_CONFIG_DIR=" CONTAINER_RUNTIME_1 "/share/alsa";
         envp[ec++] = "ALSA_CONFIG_PATH=" CONTAINER_RUNTIME_1 "/share/alsa/alsa.conf";
         if (has_fonts) {
@@ -930,6 +943,10 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
             envp[ec++] = env_lang;
         }
         envp[ec] = NULL;
+        if (g31 && verify_g31(envp)) {
+            fputs("launch: G31 payload verification failed\n", stderr);
+            _exit(1);
+        }
 
         execve("/usr/bin/retroarch", (char *const *)argv, (char *const *)envp);
         fprintf(stderr, "launch: exec /usr/bin/retroarch: %s\n", strerror(errno));

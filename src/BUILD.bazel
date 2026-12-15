@@ -2,6 +2,20 @@ load("@rules_cc//cc:defs.bzl", "cc_library", "cc_test")
 
 package(default_visibility = ["//visibility:public"])
 
+cc_test(
+    name = "runtime_graphics_test",
+    srcs = [
+        "runtime_graphics.h",
+        "runtime_graphics_test.c",
+    ],
+    copts = [
+        "-std=c11",
+        "-Wall",
+        "-Wextra",
+        "-Werror",
+    ],
+)
+
 exports_files([
     "cli.c",
     "cli.h",
@@ -10,6 +24,7 @@ exports_files([
     "input_cfg.c",
     "input_cfg.h",
     "main.c",
+    "runtime_graphics.h",
 ])
 
 cc_library(
