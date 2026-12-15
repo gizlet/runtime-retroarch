@@ -4,6 +4,7 @@
 #define _DARWIN_C_SOURCE
 #define CONTAINER_RUNTIME_1 "rt"
 #define RUNNER_LIB "runner-lib"
+#define G31_VERIFY_TIMEOUT_MS 1000
 #include "runtime_graphics.h"
 
 #define CHECK(expr) do { if (!(expr)) { \
@@ -32,7 +33,26 @@ int main(int argc, char **argv) {
         if (!strcmp(mode, "ignore")) return 0;
         CHECK(!strcmp(getenv("VK_DRIVER_FILES"), ICD_DIR "/g31_icd.json"));
         CHECK(!strcmp(getenv("__EGL_VENDOR_LIBRARY_FILENAMES"), EGL_DIR "/50_g31.json"));
+        alarm(6);
+        if (!strcmp(mode, "silent")) pause();
+        if (!strcmp(mode, "partial")) {
+            CHECK(write(STDOUT_FILENO, "G31", 3) == 3);
+            pause();
+        }
         puts("G31 payload: ok");
+        CHECK(fflush(stdout) == 0);
+        if (!strcmp(mode, "closed")) {
+            close(STDOUT_FILENO);
+            pause();
+        }
+        if (!strcmp(mode, "inherited")) {
+            pid_t child = fork();
+            CHECK(child >= 0);
+            if (!child) {
+                alarm(6);
+                pause();
+            }
+        }
         if (!strcmp(mode, "extra")) puts("unexpected output");
         return strcmp(mode, "fail") == 0;
     }
@@ -93,6 +113,17 @@ int main(int argc, char **argv) {
     for (size_t i = 0; i < sizeof(modes) / sizeof(modes[0]); ++i) {
         const char *env[] = { G31_VENDOR, G31_ICD, modes[i], NULL };
         CHECK((verify_g31(env) == 0) == (i == 0));
+    }
+    const char *hangs[] = {
+        "TEST_PROBE=silent", "TEST_PROBE=partial", "TEST_PROBE=closed", "TEST_PROBE=inherited",
+    };
+    for (size_t i = 0; i < sizeof(hangs) / sizeof(hangs[0]); ++i) {
+        const char *env[] = { G31_VENDOR, G31_ICD, hangs[i], NULL };
+        int64_t start = g31_monotonic_ms();
+        CHECK(verify_g31(env) < 0);
+        int64_t elapsed = g31_monotonic_ms() - start;
+        CHECK(elapsed >= G31_VERIFY_TIMEOUT_MS - 5 && elapsed < 5000);
+        CHECK(waitpid(-1, NULL, WNOHANG) == -1 && errno == ECHILD);
     }
     CHECK(!unlink(G31_PROBE));
     for (size_t i = 0; i < sizeof(files) / sizeof(files[0]); ++i) CHECK(!unlink(files[i]));

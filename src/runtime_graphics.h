@@ -5,12 +5,17 @@
 
 #include <dirent.h>
 #include <errno.h>
+#include <fcntl.h>
 #include <limits.h>
+#include <poll.h>
+#include <signal.h>
+#include <stdint.h>
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 #include <sys/stat.h>
 #include <sys/wait.h>
+#include <time.h>
 #include <unistd.h>
 
 #define EGL_DIR CONTAINER_RUNTIME_1 "/share/glvnd/egl_vendor.d"
@@ -124,15 +129,34 @@ static int graphics_mode(void) {
     return 1;
 }
 
+#ifndef G31_VERIFY_TIMEOUT_MS
+#define G31_VERIFY_TIMEOUT_MS 8000
+#endif
+
+static int64_t g31_monotonic_ms(void) {
+    struct timespec ts;
+    if (clock_gettime(CLOCK_MONOTONIC, &ts)) return -1;
+    return (int64_t)ts.tv_sec * 1000 + ts.tv_nsec / 1000000;
+}
+
 /* Runtime 1 pins the six driver files and the generation manifest in
  * its info tool. Require an explicit acknowledgement as well as status,
  * since old tools may ignore unknown switches. No GL context is created. */
 static int verify_g31(const char *const env[]) {
+    const int64_t start = g31_monotonic_ms();
+    if (start < 0) return -1;
+    const int64_t deadline = start + G31_VERIFY_TIMEOUT_MS;
     int fds[2];
     if (pipe(fds)) return -1;
+    if (fcntl(fds[0], F_SETFL, O_NONBLOCK)) {
+        close(fds[0]);
+        close(fds[1]);
+        return -1;
+    }
     pid_t pid = fork();
     if (pid == 0) {
         close(fds[0]);
+        if (setpgid(0, 0)) _exit(126);
         if (dup2(fds[1], STDOUT_FILENO) < 0) _exit(126);
         if (fds[1] != STDOUT_FILENO) close(fds[1]);
         char *const argv[] = { G31_PROBE, "--g31-verify-payload", NULL };
@@ -144,18 +168,44 @@ static int verify_g31(const char *const env[]) {
     static const char ok[] = "G31 payload: ok\n";
     char reply[sizeof(ok)];
     size_t used = 0;
-    while (used < sizeof(reply)) {
-        ssize_t n = read(fds[0], reply + used, sizeof(reply) - used);
-        if (n < 0 && errno == EINTR) continue;
-        if (n < 0) { used = 0; break; }
-        if (!n) break;
-        used += (size_t)n;
+    struct pollfd output = { .fd = fds[0], .events = POLLIN };
+    int eof = 0, status;
+    for (;;) {
+        int64_t now = g31_monotonic_ms();
+        if (now < 0 || now >= deadline) break;
+        int remaining = (int)(deadline - now);
+        if (!eof) {
+            int ready = poll(&output, 1, remaining);
+            if (ready < 0 && errno == EINTR) continue;
+            if (ready <= 0 || !(output.revents & (POLLIN | POLLHUP))) break;
+            ssize_t n = read(fds[0], reply + used, sizeof(reply) - used);
+            if (n < 0 && (errno == EINTR || errno == EAGAIN)) continue;
+            if (n < 0) break;
+            used += (size_t)n;
+            if (used == sizeof(reply)) break;
+            eof = n == 0;
+            continue;
+        }
+        /* EOF does not imply exit. Keep the same deadline for both. */
+        pid_t done = waitpid(pid, &status, WNOHANG);
+        if (done == pid) {
+            close(fds[0]);
+            return WIFEXITED(status) && WEXITSTATUS(status) == 0 &&
+                   used == sizeof(ok) - 1 && !memcmp(reply, ok, used) ? 0 : -1;
+        }
+        if (done < 0) {
+            if (errno == EINTR) continue;
+            close(fds[0]);
+            return -1;
+        }
+        if (poll(NULL, 0, remaining < 5 ? remaining : 5) < 0 && errno != EINTR) break;
     }
+    /* Retain the child's PID until EOF so that its process group cannot
+     * be reused if a descendant outlives it and holds the pipe open. */
     close(fds[0]);
-    int status;
-    pid_t done;
-    do { done = waitpid(pid, &status, 0); } while (done < 0 && errno == EINTR);
-    return done == pid && WIFEXITED(status) && WEXITSTATUS(status) == 0 &&
-           used == sizeof(ok) - 1 && !memcmp(reply, ok, used) ? 0 : -1;
+    (void)kill(-pid, SIGKILL);
+    (void)kill(pid, SIGKILL);
+    while (waitpid(pid, NULL, 0) < 0 && errno == EINTR) {}
+    return -1;
 }
 #endif
