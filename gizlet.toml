@@ -1,6 +1,6 @@
 id = "io.gizlet.runtime-retroarch"
 name = "RetroArch Runtime"
-version = "1.22.2.2"
+version = "1.22.2.3"
 kind = "runtime"
 description = "Requires Gizlet OS 0.11.9 or later. Shared RetroArch 1.22.2 runtime and free libretro cores (NES, SNES, GB/GBC, GBA, PC Engine, WonderSwan) for Gizlet OS."
 color = "#2C3A4F"

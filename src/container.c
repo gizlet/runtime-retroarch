@@ -729,6 +729,13 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
         }
     }
 
+    if (!fmt_path(path, sizeof(path), "%s/run/pipewire", ctx->staging_root) ||
+        bind_optional_dir("/run/pipewire", path, true, true,
+                          MS_NOSUID | MS_NODEV | MS_NOEXEC, ctx->userns_mode) != 0) {
+        fprintf(stderr, "launch: bind /run/pipewire: %s\n", strerror(errno));
+        return 1;
+    }
+
     if (fmt_path(path, sizeof(path), "%s/etc/asound.conf", ctx->staging_root) &&
         is_reg("/etc/asound.conf") && is_reg(path)) {
         if (mount("/etc/asound.conf", path, NULL, MS_BIND, NULL) == 0) {
@@ -899,7 +906,7 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
 
         char env_app_id[256] = "";
         char env_lang[128] = "";
-        const char *envp[32];
+        const char *envp[40];
         size_t ec = 0;
         envp[ec++] = "PATH=/usr/sbin:/usr/bin:/sbin:/bin";
         envp[ec++] = "TERM=linux";
@@ -918,6 +925,10 @@ static int run_pid1_supervisor(const SupervisorCtx *ctx) {
         envp[ec++] = "GBM_BACKENDS_PATH=" CONTAINER_RUNTIME_1 "/lib/gbm";
         envp[ec++] = "ALSA_CONFIG_DIR=" CONTAINER_RUNTIME_1 "/share/alsa";
         envp[ec++] = "ALSA_CONFIG_PATH=" CONTAINER_RUNTIME_1 "/share/alsa/alsa.conf";
+        envp[ec++] = "PIPEWIRE_RUNTIME_DIR=/run/pipewire";
+        envp[ec++] = "PIPEWIRE_CONFIG_DIR=" CONTAINER_RUNTIME_1 "/share/pipewire";
+        envp[ec++] = "PIPEWIRE_MODULE_DIR=" CONTAINER_RUNTIME_1 "/lib/pipewire-0.3";
+        envp[ec++] = "SPA_PLUGIN_DIR=" CONTAINER_RUNTIME_1 "/lib/spa-0.2";
         if (has_fonts) {
             envp[ec++] = "GIZLET_FONT_DIR=" CONTAINER_RUNTIME_1 "/share/fonts";
         }
