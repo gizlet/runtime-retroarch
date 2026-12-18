@@ -16,7 +16,11 @@ make_roms=$3
 
 work=$(mktemp -d "${TEST_TMPDIR:-/tmp}/ra-smoke.XXXXXX")
 noatime_mnt=""
+created_pw_dir=0
 cleanup() {
+    if [ "$created_pw_dir" -eq 1 ]; then
+        rm -rf /run/pipewire 2>/dev/null || true
+    fi
     if [ -n "$noatime_mnt" ]; then
         umount "$noatime_mnt" 2>/dev/null || true
     fi
@@ -318,6 +322,70 @@ for cmd in /proc/[0-9]*/cmdline; do
         fail "orphan child /bin/sleep 67 survived SIGTERM cleanup"
     fi
 done
+
+step "Verify PipeWire environment variables and optional /run/pipewire ro bind mount"
+cat > "$probe_root/usr/bin/retroarch" <<'EOF'
+#!/bin/sh
+set -eu
+{
+    printf 'PIPEWIRE_RUNTIME_DIR=%s\n' "${PIPEWIRE_RUNTIME_DIR:-}"
+    printf 'PIPEWIRE_CONFIG_DIR=%s\n' "${PIPEWIRE_CONFIG_DIR:-}"
+    printf 'PIPEWIRE_MODULE_DIR=%s\n' "${PIPEWIRE_MODULE_DIR:-}"
+    printf 'SPA_PLUGIN_DIR=%s\n' "${SPA_PLUGIN_DIR:-}"
+    if [ -d /run/pipewire ]; then
+        printf 'PW_DIR=1\n'
+        [ -f /run/pipewire/probe-marker ] && printf 'PW_MARKER=1\n' || printf 'PW_MARKER=0\n'
+        if ( : > /run/pipewire/write-test ) 2>/dev/null; then
+            printf 'PW_WRITABLE=1\n'
+        else
+            printf 'PW_WRITABLE=0\n'
+        fi
+        while read -r _ _ _ _ mp opts _rest; do
+            if [ "$mp" = "/run/pipewire" ]; then
+                printf 'PW_OPTS=%s\n' "$opts"
+            fi
+        done < /proc/self/mountinfo
+    else
+        printf 'PW_DIR=0\n'
+    fi
+} > /save/pw_probe.txt
+EOF
+chmod 0755 "$probe_root/usr/bin/retroarch"
+
+pw_save_absent=$work/pw_save_absent
+mkdir -p "$pw_save_absent"
+GIZLET_RUNTIME_1="$rt1" \
+    GIZLET_RUNNER_ROOT="$probe_root" \
+    "$launch_bin" run --dir="$content" --entry="roms/test.nes" --save="$pw_save_absent" -- --core nestopia
+grep -Fxq 'PIPEWIRE_RUNTIME_DIR=/run/pipewire' "$pw_save_absent/pw_probe.txt" || fail "missing PIPEWIRE_RUNTIME_DIR"
+grep -Fxq 'PIPEWIRE_CONFIG_DIR=/data/device/runtime/1/share/pipewire' "$pw_save_absent/pw_probe.txt" || fail "missing PIPEWIRE_CONFIG_DIR"
+grep -Fxq 'PIPEWIRE_MODULE_DIR=/data/device/runtime/1/lib/pipewire-0.3' "$pw_save_absent/pw_probe.txt" || fail "missing PIPEWIRE_MODULE_DIR"
+grep -Fxq 'SPA_PLUGIN_DIR=/data/device/runtime/1/lib/spa-0.2' "$pw_save_absent/pw_probe.txt" || fail "missing SPA_PLUGIN_DIR"
+if [ ! -e /run/pipewire ]; then
+    grep -Fxq 'PW_DIR=0' "$pw_save_absent/pw_probe.txt" || fail "expected /run/pipewire absent when host lacks it"
+
+    if mkdir -p /run/pipewire 2>/dev/null; then
+        created_pw_dir=1
+        printf 'ok\n' > /run/pipewire/probe-marker
+        pw_save_present=$work/pw_save_present
+        mkdir -p "$pw_save_present"
+        GIZLET_RUNTIME_1="$rt1" \
+            GIZLET_RUNNER_ROOT="$probe_root" \
+            "$launch_bin" run --dir="$content" --entry="roms/test.nes" --save="$pw_save_present" -- --core nestopia
+        grep -Fxq 'PW_DIR=1' "$pw_save_present/pw_probe.txt" || fail "expected /run/pipewire mounted when host has it"
+        grep -Fxq 'PW_MARKER=1' "$pw_save_present/pw_probe.txt" || fail "host /run/pipewire marker missing in container"
+        grep -Fxq 'PW_WRITABLE=0' "$pw_save_present/pw_probe.txt" || fail "/run/pipewire unexpectedly writable in container"
+        pw_opts=$(awk -F= '$1 == "PW_OPTS" { print $2 }' "$pw_save_present/pw_probe.txt" | tail -n 1)
+        for flag in ro nosuid nodev noexec; do
+            case ",$pw_opts," in
+                *",$flag,"*) ;;
+                *) fail "/run/pipewire mount missing $flag (got: $pw_opts)" ;;
+            esac
+        done
+        rm -rf /run/pipewire
+        created_pw_dir=0
+    fi
+fi
 
 step "Verify unprivileged execution (UID 20001, NoNewPrivs=1, unwritable HOME, noatime mount)"
 chmod 0755 "$work"
