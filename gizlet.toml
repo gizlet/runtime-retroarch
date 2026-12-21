@@ -2,16 +2,16 @@ id = "io.gizlet.runtime-retroarch"
 name = "RetroArch Runtime"
 version = "1.22.2.3"
 kind = "runtime"
-description = "Requires Gizlet OS 0.11.9 or later. Shared RetroArch 1.22.2 runtime and free libretro cores (NES, SNES, GB/GBC, GBA, PC Engine, WonderSwan) for Gizlet OS."
+description = "DEPRECATED: Superseded by github.com/gizlet/runtime-rag (v0.2.0+). Legacy RetroArch 1.22.2 runtime kept only for older installs."
 color = "#2C3A4F"
 license = "GPL-3.0-or-later"
 runtime = 1
 
 [names]
-zh-CN = "RetroArch 运行时"
+zh-CN = "RetroArch 运行时（已废弃）"
 
 [descriptions]
-zh-CN = "需先升级到质子 OS 0.11.9 或更高版本。Gizlet OS 的共享 RetroArch 1.22.2 运行时与自由 libretro 核心（NES、SNES、GB/GBC、GBA、PC Engine、WonderSwan）。"
+zh-CN = "已废弃：已由 github.com/gizlet/runtime-rag（v0.2.0+）替代。旧版 RetroArch 1.22.2 运行时，仅保留以兼容旧安装。"
 
 [links]
 website = "https://www.retroarch.com"
