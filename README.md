@@ -1,5 +1,7 @@
 # Gizlet RetroArch Runtime (`io.gizlet.runtime-retroarch`)
 
+> **DEPRECATED & ARCHIVED**: This runtime has been retired and superseded by [`github.com/gizlet/runtime-rag`](https://github.com/gizlet/runtime-rag) (`v0.2.0`+), which now provides all 6 libretro cores (`nestopia`, `mgba`, `gambatte`, `bsnes_mercury_performance`, `beetle_pce_fast`, `beetle_wswan`) with native PPU layer separation. All live Gizlet Store ROM shells (NES, SNES, GB/GBC, GBA, PC Engine, WonderSwan) have been migrated to `github.com/gizlet/runtime-rag`. Existing published releases remain downloadable for backward compatibility with older installations, and no further updates will be published here.
+
 Shared Schema 3 `kind = "runtime"` RetroArch runtime (`1.22.2`) for Gizlet OS (`Runtime 1`, Debian `forky` arm64 ABI), built reproducibly with Bazel and `@gizlet_os` (`libkrun` on Apple Silicon macOS, Linux namespaces on ARM64 Linux). The Debian `forky` snapshot in `runtime/*_packages.json` follows gizlet/os `runtime/packages.json`.
 
 Requires Gizlet OS 0.11.9 or later: FreeType and PNG come from Runtime 1.
